@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Harmonic Motion Simulator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">⇌</div>
+                <div class="logo-text">SHM Simulator</div>
+            </div>
+            <nav>
+                <div class="tab active" data-tab="simulator">Simulator</div>
+                <div class="tab" data-tab="learn">Learn</div>
+                <div class="tab" data-tab="settings">Settings</div>
+            </nav>
+            <div style="position: fixed; bottom: 20px; right: 20px; z-index: 1000;">
+                <a href="/" style="display: flex; align-items: center; justify-content: center; width: 50px; height: 50px; background-color: #121212; color: white; border-radius: 50%; box-shadow: 0 4px 8px rgba(0,0,0,0.3); text-decoration: none; transition: transform 0.3s ease, box-shadow 0.3s ease;" title="Back to Dashboard">
+                  <i class="fas fa-home" style="font-size: 20px; color: white;"></i>
+                </a>
+            </div>
+        </header>
+        <!-- Simulator Tab -->
+        <div class="tab-content active" id="simulator-tab">
+            <div class="simulator-container">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Spring-Mass System</div>
+                        <div class="tooltip">
+                            <span class="tooltip-icon">?</span>
+                            <span class="tooltip-text">Drag the mass to start oscillation</span>
+                        </div>
+                    </div>
+                    <div class="simulation-view">
+                        <div class="wall"></div>
+                        <div class="spring" id="spring"></div>
+                        <div class="equilibrium-line" id="equilibrium"></div>
+                        <div class="mass" id="mass">
+                            <div class="mass-label" id="mass-value">m</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Parameters</div>
+                    </div>
+                    <div class="controls">
+                        <div class="control-group">
+                            <div class="control-label">
+                                <span>Mass (kg)</span>
+                                <span id="mass-display">1.0</span>
+                            </div>
+                            <div class="slider-container">
+                                <input type="range" min="0.1" max="2" step="0.1" value="1" class="slider" id="mass-slider">
+                            </div>
+                        </div>
+                        
+                        <div class="control-group">
+                            <div class="control-label">
+                                <span>Spring Constant (N/m)</span>
+                                <span id="k-display">10.0</span>
+                            </div>
+                            <div class="slider-container">
+                                <input type="range" min="1" max="20" step="0.5" value="10" class="slider" id="k-slider">
+                            </div>
+                        </div>
+                        
+                        <div class="control-group">
+                            <div class="control-label">
+                                <span>Damping Coefficient</span>
+                                <span id="damping-display">0.1</span>
+                            </div>
+                            <div class="slider-container">
+                                <input type="range" min="0" max="1" step="0.01" value="0.1" class="slider" id="damping-slider">
+                            </div>
+                        </div>
+                        
+                        <div class="control-group">
+                            <div class="control-label">
+                                <span>Initial Displacement (m)</span>
+                                <span id="displacement-display">0.5</span>
+                            </div>
+                            <div class="slider-container">
+                                <input type="range" min="0" max="1" step="0.05" value="0.5" class="slider" id="displacement-slider">
+                            </div>
+                        </div>
+                        
+                        <div class="control-group">
+                            <div class="control-label">
+                                <span>Simulation Speed</span>
+                                <span id="speed-display">1.0×</span>
+                            </div>
+                            <div class="slider-container">
+                                <input type="range" min="0.1" max="2" step="0.1" value="1" class="slider" id="speed-slider">
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <button class="button" id="start-btn">Start</button>
+                            <button class="button button-outline" id="reset-btn">Reset</button>
+                            <button class="button button-outline" id="capture-btn">Capture Data Point</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="charts-container">
+                <div class="card chart-card">
+                    <div class="card-header">
+                        <div class="card-title">Position vs Time</div>
+                    </div>
+                    <canvas class="chart-canvas" id="position-chart"></canvas>
+                </div>
+                
+                <div class="card chart-card">
+                    <div class="card-header">
+                        <div class="card-title">Velocity vs Time</div>
+                    </div>
+                    <canvas class="chart-canvas" id="velocity-chart"></canvas>
+                </div>
+                
+                <div class="card chart-card">
+                    <div class="card-header">
+                        <div class="card-title">Acceleration vs Time</div>
+                    </div>
+                    <canvas class="chart-canvas" id="acceleration-chart"></canvas>
+                </div>
+                
+                <div class="card chart-card">
+                    <div class="card-header">
+                        <div class="card-title">Phase Space Diagram</div>
+                        <div class="tooltip">
+                            <span class="tooltip-icon">?</span>
+                            <span class="tooltip-text">Position vs Velocity</span>
+                        </div>
+                    </div>
+                    <canvas class="chart-canvas" id="phase-chart"></canvas>
+                </div>
+            </div>
+            
+            <div class="card data-capture">
+                <div class="card-header">
+                    <div class="card-title">Captured Data Points</div>
+                    <button class="button button-sm" id="clear-data-btn">Clear Data</button>
+                </div>
+                <div class="captured-data">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Time (s)</th>
+                                <th>Position (m)</th>
+                                <th>Velocity (m/s)</th>
+                                <th>Acceleration (m/s²)</th>
+                                <th>Energy (J)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="data-table-body">
+                            <!-- Data rows will be inserted here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Learn Tab -->
+        <div class="tab-content" id="learn-tab">
+            <div class="learn-container">
+                <div class="card learn-nav">
+                    <div class="learn-nav-item active" data-section="introduction">Introduction</div>
+                    <div class="learn-nav-item" data-section="harmonic-motion">Harmonic Motion</div>
+                    <div class="learn-nav-item" data-section="energy">Energy in SHM</div>
+                    <div class="learn-nav-item" data-section="damping">Damping</div>
+                    <div class="learn-nav-item" data-section="waves">Properties of Waves</div>
+                </div>
+                
+                <div class="card learn-content">
+                    <div class="learn-section active" id="introduction">
+                        <h2>Introduction to Oscillations and Waves</h2>
+                        <p>
+                            Oscillatory motion is one of the most important types of motion in physics, occurring in mechanical systems, electrical circuits, and even in quantum mechanics. This simulator helps you understand the principles of Simple Harmonic Motion (SHM), which is the most basic form of oscillatory motion.
+                        </p>
+                        <p>
+                            In this learning module, we will explore concepts from Unit 1, Module 2: Oscillations and Waves as outlined in the CAPE Physics curriculum.
+                        </p>
+                    </div>
+                    
+                    <div class="learn-section" id="harmonic-motion">
+                        <h2>Harmonic Motion</h2>
+                        <p>
+                            Simple Harmonic Motion (SHM) occurs when a body is subjected to a restoring force that is proportional to the displacement from equilibrium and in the opposite direction.
+                        </p>
+                        
+                        <h3>Period of Simple Pendulum</h3>
+                        <p>
+                            For a simple pendulum, the period is given by:
+                        </p>
+                        <div class="formula">
+                            T = 2π√(L/g)
+                        </div>
+                        <p>
+                            Where L is the length of the pendulum and g is the acceleration due to gravity.
+                        </p>
+                        
+                        <h3>Period of Mass on a Spring</h3>
+                        <p>
+                            For a mass on a spring, the period is given by:
+                        </p>
+                        <div class="formula">
+                            T = 2π√(m/k)
+                        </div>
+                        <p>
+                            Where m is the mass and k is the spring constant.
+                        </p>
+                        
+                        <h3>Equation of Motion</h3>
+                        <p>
+                            The displacement of a body undergoing SHM can be described by:
+                        </p>
+                        <div class="formula">
+                            x = A cos(ωt + φ)
+                        </div>
+                        <p>
+                            Where A is the amplitude, ω is the angular frequency, and φ is the phase constant.
+                        </p>
+                        
+                        <h3>Angular Frequency</h3>
+                        <p>
+                            The angular frequency ω is related to the period T by:
+                        </p>
+                        <div class="formula">
+                            ω = 2π/T = √(k/m)
+                        </div>
+                    </div>
+                    
+                    <div class="learn-section" id="energy">
+                        <h2>Energy in Simple Harmonic Motion</h2>
+                        <p>
+                            In SHM, there is a continuous interchange between kinetic and potential energy while the total energy remains constant (in the absence of damping).
+                        </p>
+                        
+                        <h3>Kinetic Energy</h3>
+                        <p>
+                            The kinetic energy of a body in SHM is given by:
+                        </p>
+                        <div class="formula">
+                            KE = ½mv² = ½mω²A² sin²(ωt + φ)
+                        </div>
+                        
+                        <h3>Potential Energy</h3>
+                        <p>
+                            The potential energy is given by:
+                        </p>
+                        <div class="formula">
+                            PE = ½kx² = ½kA² cos²(ωt + φ)
+                        </div>
+                        
+                        <h3>Total Energy</h3>
+                        <p>
+                            The total energy remains constant:
+                        </p>
+                        <div class="formula">
+                            E = KE + PE = ½kA² = ½mω²A²
+                        </div>
+                    </div>
+                    
+                    <div class="learn-section" id="damping">
+                        <h2>Damped Oscillations and Resonance</h2>
+                        <p>
+                            In real systems, energy is gradually dissipated due to friction and other resistive forces, leading to damped oscillations.
+                        </p>
+                        
+                        <h3>Equation of Damped Motion</h3>
+                        <p>
+                            The displacement in damped oscillation is given by:
+                        </p>
+                        <div class="formula">
+                            x = Ae<sup>-bt/2m</sup> cos(ω't + φ)
+                        </div>
+                        <p>
+                            Where b is the damping constant and ω' is the angular frequency of the damped oscillation.
+                        </p>
+                        
+                        <h3>Types of Damping</h3>
+                        <ul>
+                            <li><strong>Light damping:</strong> Oscillation amplitude gradually decreases</li>
+                            <li><strong>Critical damping:</strong> System returns to equilibrium in the shortest time without oscillation</li>
+                            <li><strong>Heavy damping:</strong> System returns slowly to equilibrium without oscillation</li>
+                        </ul>
+                        
+                        <h3>Real-life Examples</h3>
+                        <p>
+                            Damping is utilized in many real-life situations, such as:
+                        </p>
+                        <ul>
+                            <li>Shock absorbers in vehicles</li>
+                            <li>Door closers</li>
+                            <li>Electrical circuits with resistors</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="learn-section" id="waves">
+                        <h2>Properties of Waves</h2>
+                        <p>
+                            Waves are disturbances that transfer energy from one point to another without the transfer of matter.
+                        </p>
+                        
+                        <h3>Wave Terminology</h3>
+                        <ul>
+                            <li><strong>Displacement:</strong> The distance of a point from its equilibrium position</li>
+                            <li><strong>Amplitude:</strong> The maximum displacement from the equilibrium position</li>
+                            <li><strong>Period:</strong> The time taken for one complete oscillation</li>
+                            <li><strong>Frequency:</strong> The number of oscillations per unit time</li>
+                            <li><strong>Wavelength:</strong> The distance between two consecutive points in phase</li>
+                        </ul>
+                        
+                        <h3>Types of Waves</h3>
+                        <p>
+                            Waves can be classified into two main types based on the direction of particle movement relative to the direction of wave propagation:
+                        </p>
+                        <ul>
+                            <li>
+                                <strong>Transverse waves:</strong> Particles move perpendicular to the direction of wave propagation
+                                <ul>
+                                    <li>Example: Light waves, water waves</li>
+                                </ul>
+                            </li>
+                            <li>
+                                <strong>Longitudinal waves:</strong> Particles move parallel to the direction of wave propagation
+                                <ul>
+                                    <li>Example: Sound waves, compression waves in springs</li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Settings Tab -->
+        <div class="tab-content" id="settings-tab">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Display Settings</div>
+                </div>
+                <div class="settings-grid">
+                    <div class="setting-item">
+                        <div>
+                            <div class="setting-label">Position Graph</div>
+                            <div class="setting-description">Show position vs time graph</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="toggle-position" checked>
+                            <span class="slider-toggle"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <div>
+                            <div class="setting-label">Velocity Graph</div>
+                            <div class="setting-description">Show velocity vs time graph</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="toggle-velocity" checked>
+                            <span class="slider-toggle"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <div>
+                            <div class="setting-label">Acceleration Graph</div>
+                            <div class="setting-description">Show acceleration vs time graph</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="toggle-acceleration" checked>
+                            <span class="slider-toggle"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <div>
+                            <div class="setting-label">Phase Space Graph</div>
+                            <div class="setting-description">Show position vs velocity graph</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="toggle-phase" checked>
+                            <span class="slider-toggle"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <div>
+                            <div class="setting-label">Dark Theme</div>
+                            <div class="setting-description">Use dark color scheme</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="toggle-theme" checked>
+                            <span class="slider-toggle"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <div>
+                            <div class="setting-label">Show Grid Lines</div>
+                            <div class="setting-description">Display grid lines on graphs</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="toggle-grid" checked>
+                            <span class="slider-toggle"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <div>
+                            <div class="setting-label">Auto-scale Graphs</div>
+                            <div class="setting-description">Automatically adjust graph scales</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="toggle-autoscale" checked>
+                            <span class="slider-toggle"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card export-section">
+                <div class="card-header">
+                    <div class="card-title">Import/Export Data</div>
+                </div>
+                <div>
+                    <p class="setting-description">Import or export simulation parameters and captured data points</p>
+                    <div style="margin-top: 16px;">
+                        <label for="import-file" class="file-input-label">Import Data</label>
+                        <input type="file" id="import-file" class="file-input" accept=".json">
+                        <button class="button" id="export-btn">Export Data</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Import Chart.js for graphs -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.1/chart.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
